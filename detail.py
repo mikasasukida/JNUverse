@@ -29,10 +29,19 @@ def build(items):
         def rect(zz):
             return [f(u+i*w/2,v+j*d/2,zz) for i,j in [(-1,1),(1,1),(1,-1),(-1,-1)]]
         rings(n,c,rect(z),rect(z+h))
+    def stripe(name, color, f, side, width, depth, z, height, gable=False):
+        # Wall-backed strips need only one outward face. Local v points south.
+        def point(i, rise):
+            a, b = side*i*width/2, side*depth
+            return f(-b,a,z+rise) if gable else f(a,b,z+rise)
+        mesh(name, color, [point(-1,0), point(1,0), point(1,height),
+                           point(-1,height)], [(0,1,2,3)])
+
     def beam(n,c,p,q,r,t=None,m=6):
         a=(q-p).normalized(); b=a.orthogonal().normalized(); d=a.cross(b)
         circle=[b*cos(i*2*pi/m)+d*sin(i*2*pi/m) for i in range(m)]
         rings(n,c,[p+r*i for i in circle],[q+(t if t else r)*i for i in circle])
+    leaves = Random(84)
     def tree(u,v,h,f=axis):
         p=f(u,v,.12); top=p+Vector((0,0,h))
         beam('Trunks','715446',p,top,.18,.11)
@@ -51,6 +60,12 @@ def build(items):
                 k, l = 2+j, 2+(j+1)%6
                 faces.extend([(0,l,k),(1,k,l)])
             mesh('Canopy',tones[i//2],verts,faces)
+            # Smaller off-centre clusters break up the original diamond silhouette.
+            if i == 0:
+                continue
+            offset = Vector((cos(a),sin(a),leaves.uniform(-.18,.5)))*radius*.74
+            cluster = [mid+offset+(v-mid)*leaves.uniform(.44,.83) for v in verts]
+            mesh('LeafCluster', tones[1 if i >= 1 else 0], cluster, faces)
 
     # A shaded forecourt in front of the two new residence wings.
     for x, y in [(1042,473),(1087,443)]:
@@ -61,8 +76,8 @@ def build(items):
             box('DormHedge','64813a',j*4.8,13.8,4.4,2,.16,.64,f)
     for i in range(10):
         tree(-42-i*2, -24+i*2.1, rng.uniform(7,13))
-        tree(-38-i*3.6, 46, rng.uniform(7,12))
-        tree(40+i*3, -41, rng.uniform(8,12))
+        tree(-38-i*3.1, 46, rng.uniform(7,12))
+        tree(40+i*3, max(-50,-39-i*2.6), rng.uniform(8,12))
     for s in (-1,1):
         for j in range(12):
             tree(s*(7+4*j), 226+rng.uniform(-2,2), rng.uniform(8,15))
@@ -92,20 +107,36 @@ def build(items):
         for s in (-1, 1):
             edge = u + 3.36*s
             span('EdgeBeam', 'ae927a', edge, .3, -.78, .82)
-            for h in (.38, .76, 1.13):
-                span('Balustrade', 'f4efe3', edge, .12, h, .105)
+            for h, width, depth in ((.04,.22,.22),(.62,.14,.12),(1.04,.19,.16)):
+                span('Balustrade', 'f4efe3', edge, width, h, depth)
             for v in range(NORTH, SOUTH+1, 2):
-                box('Posts', 'e6ded0', edge, v, .22, .22, deck(v), 1.32)
+                z = deck(v)
+                box('Posts', 'e6ded0', edge, v, .26, .26, z, 1.34)
+                box('PostCap', 'fffdf6', edge, v, .34, .34, z+1.34, .115)
+                if v < SOUTH:
+                    box('StonePanel', 'e6ded0', edge, v+1, .1, 1.78, deck(v+1)+.21, .47)
             for v in range(-27, 34, 10):
-                box('Lights', '454e52', edge, v, .09, .09, deck(v)+1.2, 2)
-                box('Lantern', 'fff2bf', edge, v, .26, .26, deck(v)+3.2, .4)
+                z = deck(v)
+                box('LampBase', '333d42', edge, v, .24, .24, z+1.45, .25)
+                beam('Lights', '333d42', axis(edge,v,z+1.7), axis(edge,v,z+3.33), .117, .065)
+                for side in (-1, 1):
+                    x = edge+side*.36
+                    beam('LampArm','333d42',axis(edge,v,z+2.94),axis(x,v,z+3.33),.05)
+                    box('Lantern', 'fff2bf', x, v, .21, .21, z+3.33, .44)
+                    beam('LanternHat','333d42',axis(x,v,z+3.77),axis(x,v,z+3.98),.34,.065,4)
             for v in range(-25, 34, 4):
                 x = u + s*2.96
+                for foot in (-.68,.68):
+                    box('PotFeet', '765449', x, v+foot, .48, .15, deck(v+foot)-.02, .48)
                 box('Planters', '765449', x, v, .62, 2, deck(v)+.32, .43)
                 box('Hedge', '426435', x, v, .71, 2.15, deck(v)+.75, .4)
                 for j in (-.7, 0, .7):
-                    box('Bougainvillea', rng.choice(('ba3255','dc5266')), x+s*.15,
-                        v+j, .54, .66, deck(v)+.99, rng.uniform(.23,.48))
+                    color = rng.choice(('ba3255','dc5266'))
+                    h = rng.uniform(.23,.48)
+                    for side in (-1,1):
+                        px, py = x+side*.18, v+j+side*.12
+                        beam('Bougainvillea', color, axis(px,py,deck(v)+1.06),
+                             axis(px+.055*side,py,deck(v)+1.06+h),.45,.21,4)
 
     box('NorthPlaza', 'cbc8ba', 0, -47.5, 88, 33, .125, .08)
     for j in range(-8,9):
@@ -116,7 +147,7 @@ def build(items):
         tree(u,-33,rng.uniform(5,8))
     for sign in (-1,1):
         for j in range(6):
-            tree(sign*(38+5*j),-37,rng.uniform(6,9))
+            tree(sign*(38+5*j),-37-(min(j*4,10) if sign>0 else 0),rng.uniform(6,9))
             tree(sign*(34+5*j),69,rng.uniform(7,11))
     # Cap the waterfront except at the two bridge entries.
     for v in (NORTH, SOUTH):
@@ -124,6 +155,21 @@ def build(items):
             box('Quay','ae927a',u,v,w,.55,-.07,.44)
             box('QuayCap','e1d4bf',u,v,w,.64,.37,.09)
     library(box, tree)
+    # Follow the two sloping lake edges, keeping the four approaches open.
+    for u,v,du,dv,count in [(-40,-27,-.74,5,6),(40,-36,4,-3.2,5),
+                            (40, 29,1.9,-4.8,4),(51,14,5,-2.4,9),
+                            (-40,46,-5,.6,6)]:
+        for j in range(count):
+            tree(u+j*du, v+j*dv, leaves.uniform(8,14))
+    for s in (-1,1):
+        for j in range(7):
+            tree(s*(4.8+j*2.66), -34.8, leaves.uniform(6,9))
+            tree(s*(3+j*2.7), 40, leaves.uniform(5,8))
+        for v in (46, 58):
+            for u in (11,19):
+                box('SeatBase','81594d',s*u,v,.68,3,.205,.39)
+                box('Seat','d4bf9e',s*u,v,.85,3.2,.595,.1)
+    # Break up blank gables with stair glazing and horizontal landings.
     def palm(u, v):
         height = rng.uniform(7.4, 9.1)
         crown = axis(u, v, height)
@@ -196,7 +242,9 @@ def build(items):
         p=axis(0,51,2.26); q=axis(.28*cos(a),51+.28*sin(a),5.4)
         end=axis(r*cos(a),51+r*sin(a),14-r*1.1+rng.random()*2)
         beam('RedTree','a82f38',p,q,.14,.09)
-        beam('RedTree','d3433f',q,end,.102,.055)
+        mid = q.lerp(end,.57) + Vector((-sin(a),cos(a),0))*r*.42
+        beam('RedTree','c22e27',q,mid,.145,.117,4)
+        beam('RedTree','de4632',mid,end,.117,.072,4)
     # White gateway seen beyond lawns. Conceptual span and thickness.
     for j in range(32):
         def arc(k,r,v):
@@ -210,6 +258,26 @@ def build(items):
         n=it['name']; h=it['height']
         if n=='Library':
             it['color']='cdb292'
+        if n.startswith('Mass'):
+            # Unverified plan volumes: subdued proxy bands, aligned to the
+            # footprint itself (some planning blocks have different rotations).
+            p = [Vector(a) for a in it['outline']]
+            center = sum(p, Vector((0,0)))/4
+            east, south = p[1]-p[0], p[3]-p[0]
+            w, d = east.length/S, south.length/S
+            def local(u,v,z):
+                xy = center + east*(u/w) + south*(v/d)
+                return Vector((xy.x,xy.y,z))
+            it['color'] = 'dfd6c6'
+            box('PlanRoof','988574',0,0,w+.3,d+.3,h,.36,local)
+            floors = round(h/4)
+            for k in range(floors):
+                for side in (-1,1):
+                    for gable in (False, True):
+                        a,b = (d,w) if gable else (w,d)
+                        stripe('PlanWindows','73848b',local,side,a*.83,b/2+.06,
+                               (k+.25)*h/floors,.52*h/floors,gable)
+            continue
         if not n.startswith(('North','T5','T6','T7','South','Lakefront')):continue
         p=[Vector(a) for a in it['outline']]
         center=sum(p,Vector((0,0)))/4
@@ -223,6 +291,14 @@ def build(items):
         floors=round(h/(3.72 if dorm else 4.15))
         step=h/floors
         box(n+'Base','81594d',0,0,w+.16,d+.16,.02,step-.05,f)
+        for side in (-1,1):
+            x = side*(w/2+.11)
+            width = min(4,d*.38)
+            box(n+'StairGlass','364958',x,0,.1,width,.36,h-.65,f)
+            for edge in (-1,1):
+                box(n+'Jamb','d4bf9e',x+side*.12,edge*width/2,.44,.35,.28,h-.28,f)
+            for level in range(1,floors):
+                stripe(n+'Landing','d4bf9e',f,-side,width,w/2+.18,level*step,.34,True)
         if d>w and not dorm:continue
         roof='8d4840' if dorm else '405366'
         box(n+'Eave','ede4d5',0,0,w+.8,d+.8,h,.42,f)
@@ -233,7 +309,7 @@ def build(items):
         for s in [-1,1]:
             for k in range(floors):
                 z=k*step
-                box(n+'Glass','3a505e',0,s*(d/2+.102),w-1.2,.065,z+.8,step*.6,f)
+                stripe(n+'Glass','3a505e',f,s,w-1.2,d/2+.14,z+.8,step*.6)
                 if dorm:
                     box(n+'Slab','b1927c',0,s*(d/2+.3),w-1.1,.61,z+.28,.21,f)
                     box(n+'Rail','e3dad0',0,s*(d/2+.57),w-1.1,.08,z+1.18,.1,f)

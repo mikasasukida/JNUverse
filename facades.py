@@ -2,45 +2,61 @@
 
 
 def library(box, tree):
-    # Recessed dark window strips behind paired fins, looking towards the lake.
-    for floor in range(7):
-        z = .3 + floor*4.2
-        box('LibraryGlass', '364958', 0, -63.91, 83.5, .14, z, 3.67)
-        for j in range(-13, 14):
-            box('LibraryMullion', '908b80', j*3, -63.81, .064, .09, z, 3.67)
-    for j in range(-14, 15):
-        x = j*3
-        if j % 2 == 0:
-            box('LibraryFin', 'e8d5b7', x, -63.57, .59, .94, .2, 29.8)
-        else:
-            for dx in (-.42, .42):
-                box('LibraryScreen', 'd8b995', x+dx, -63.64, .15, .78, 4.32, 25.65)
-    for z in (4.17, 29.55):
-        box('LibraryCornice', 'f1dfc0', 0, -63.47, 84.7, 1.16, z, .46)
-    box('LibraryPlaque', 'f1dfc0', 33, -62.91, 2.61, .21, 18.21, 9.3)
-    box('LibraryRoof', '8d8c82', 0, -73.5, 83.2, 18.2, 30, .15)
-    box('LibraryLantern', '4a5156', 0, -75, 10, 6, 30.15, 2.4)
-    box('LibraryEntry', '243847', 0, -63.29, 11.3, .41, .21, 3.87)
-    box('LibraryCanopy', 'c8ad8d', 0, -61.87, 13, 3.5, 3.96, .38)
+    # Panyu gallery photo 9487373d: pale frame, deep reveals, fine vertical
+    # screens, warm two-tier eaves and a red inscription on the right pier.
+    box('LibraryGlass', '364958', 0, -63.92, 81, .14, .22, 28.9)
+    for k in range(7):
+        z = .22 + k*4.12
+        box('Spandrel', '665d53', 0, -63.79, 81, .12, z+3.41, .67)
+        box('Transom', '9f927d', 0, -63.71, 81, .08, z+2.32, .075)
+    for bay in range(7):
+        x = (bay-3)*11.2
+        for j in range(-3, 4):
+            heavy = j % 2
+            box('LibraryScreen', 'e6cfaa' if heavy else 'bfa681',
+                x+j*1.25, -63.56, .24 if heavy else .10, .68, 4.1, 24.9)
+        for j in (-1, 1):
+            box('LibraryReveal', '986745', x+j*5.01, -63.42, .29, .97, .2, 28.86)
+    for j in range(8):
+        x = (j-3.5)*11.2
+        box('LibraryFin', 'ebd7b7', x, -63.31, 1.02, 1.5, .2, 29)
+        box('FinCap', 'f6e6c9', x, -63.23, 1.45, 1.71, 28.32, .7)
+    for s in (-1, 1):
+        box('LibraryCorner', 'e5ccaa', s*40.83, -63.45, 2.34, 1.23, .2, 29)
+    box('LibraryCornice', 'f1dfc0', 0, -63.1, 84.7, 1.5, 4.05, .56)
+    box('LibraryCornice', 'f1dfc0', 0, -63.1, 84.7, 1.5, 29, .91)
+    box('LibraryRoof', '79513e', 0, -73.5, 85.6, 22.9, 29.91, .36)
+    box('LibraryRoof', 'a47755', 0, -73.5, 84.9, 22, 30.27, .24)
+    box('RoofParapet', 'd4bf9e', 0, -73.5, 82, 18, 30.51, .89)
+    box('RoofInset', '91887b', 0, -73.5, 81, 17, 31.4, .02)
+    box('LibraryLantern', '364958', 0, -74, 25, 8, 31.42, 1.64)
+    box('LanternEave', '79513e', 0, -74, 26, 9, 33.06, .31)
+    for j in range(-5, 6):
+        box('LanternRib', 'd4bf9e', j*2.4, -70, .18, .3, 31.42, 1.64)
+    box('LibraryEntry', '243847', 0, -62.42, 11.3, .26, .21, 3.87)
+    for j in range(-5, 6):
+        box('DoorFrame', 'bca47d', j, -62.25, .07, .12, .21, 3.78)
+    box('EntryCanopy', '79513e', 0, -60.9, 14, 4.1, 3.96, .38)
     for x in (-5, -2, 2, 5):
-        box('EntranceColumn', 'cfbda6', x, -60.6, .3, .3, .2, 3.76)
+        box('EntranceColumn', 'cfbda6', x, -59.3, .3, .3, .2, 3.76)
     for s in (-1, 1):
         x = s*25
         box('ReadingRoom', '304752', x, -54.5, 26, 19, .2, 3.81)
         for j in range(-6, 7):
-            box('TerracePost', '9b9589', x+2*j, -44.94, .09, .14, .2, 5.37)
-        box('Terrace', 'dbc5a6', x, -54.5, 26.6, 19.4, 4.01, .6)
-        box('TerraceRail', '5a5d54', x, -44.94, 26, .09, 5.51, .1)
+            box('TerracePost', 'd4bf9e', x+2*j, -44.94, .18, .26, .2, 5.37)
+        box('Terrace', 'e8d5b7', x, -54.5, 26.6, 19.4, 4.01, .6)
+        for z in (4.93, 5.48):
+            box('TerraceRail', 'dfc8a3', x, -44.94, 26, .14, z, .16)
         for side in (-1, 1):
             box('TerraceEdge', 'cfbda6', x+side*13, -54.5, .36, 19, 4.61, .82)
         for j in range(22):
-            # A broad staircase flanks the lower central entrance.
             box('LibrarySteps', 'dcd5c6', s*10, -50.4-j*.315, 4, .315,
                 .205, (4.61-.205)*(j+1)/22)
-        box('StairLanding', 'dcd5c6', s*10, -60.65, 4, 6.7, .205, 4.405)
+        box('StairLanding', 'dcd5c6', s*10, -59.89, 4, 5.43, .205, 4.405)
         for j in range(-2, 3):
             box('RoofPlanter', '507149', x+j*4, -48, 3.4, 1, 4.61, .72)
             tree(x+j*4, -41, 6.3+(j%2))
+
 
 
 def residence(item, box, f, w, d):
