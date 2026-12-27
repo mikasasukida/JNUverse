@@ -22,11 +22,13 @@ ACampusWalker::ACampusWalker(){
 }
 void ACampusWalker::View(int I){
  if(!Controller)return;
- const FVector P[]={FVector(-650,360,710),FVector(3,-25,1.2),FVector(58,-51,1.2),FVector(391,-210,1.2)};
+ // Metres, north/east/up. Bridge centre and library forecourt use campus_axis.world.
+ const FVector P[]={FVector(-650,360,710), FVector(-9.139,-19.269,4.645),
+                    FVector(31.753,-81.940,1.2), FVector(345,-312,1.2)};
  GetCharacterMovement()->StopMovementImmediately();
  GetCharacterMovement()->SetMovementMode(I?MOVE_Walking:MOVE_Flying);
  SetActorLocation(P[I]*100,false,nullptr,ETeleportType::TeleportPhysics);
- Controller->SetControlRotation(I?FRotator(0, I==3?0:-25,0):FRotator(-43,-27,0));
+ Controller->SetControlRotation(I?FRotator(0, I==3?0:-24,0):FRotator(-43,-27,0));
 }
 void ACampusWalker::Tick(float Dt){
  Super::Tick(Dt);

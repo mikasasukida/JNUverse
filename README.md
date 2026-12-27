@@ -1,14 +1,27 @@
 # JNUverse · 暨南大学番禺校区
-**v0.2 · 双桥与校园中轴**  |  Blender 5.2 + Unreal Engine 5.7
+**v0.3 · 图书馆、双桥和宿舍区**  |  Blender 5.3.1 + Unreal Engine 5.7
 
 ![双桥望向校园中轴](Axis.png)
+
+[图书馆正面](Library.png) · [桥墩与湖岸](Bridge.png) · [宿舍近景](Residence.png) · [全校鸟瞰](Panyu.png)
+
+## 本次建模依据
+
+| 公开实拍与时间点 | 在模型中的应用 |
+| --- | --- |
+| [阿Ci不二 · 2025 年 10 月](https://www.douyin.com/video/7564805566251257094) 00:03、00:08、00:15 | 中轴两侧教学楼、连廊、采光顶和草坪分段，调整楼体与步道间距。 |
+| [xin航拍 · 2024 年 11 月](https://www.douyin.com/video/7436421138890181903) 00:18、01:01、01:16 | 白色拱门、图书馆竖向窗格和低露台、桥墩、花箱与驳岸。 |
+| [陈小琳 · 2023 年 5 月](https://www.douyin.com/video/7236379259453885733) 00:06、00:14 | 校门铺装、横向道路和棕榈树列。 |
+| [啊C · 新宿舍](https://www.douyin.com/video/7672917754143894129) 00:23 | 以画面中的色彩和开间为 T6、T7 设计阳台、空调机位、架空层和屋顶。未确认视频中的具体楼号。 |
+
+桥面采用估算的抛物线纵坡，桥心高 3.445 m，桥心板底距水面约 2.86 m。图书馆采用估算的 30 m 主体和两座低层露台，题字仅为示意。T6、T7 的墙高沿用公示数据，顶部附加构件另计。校舍位置、植被、色彩、桥墩数量和建筑构造均未实测。湖面保留可行走碰撞。水面反射和微波纹仅用于 Blender 渲染，UE 仍使用纯色材质。
 
 ## 航拍画面对照
 
 - [xin航拍 · 2023/08/12](https://www.bilibili.com/video/BV1bh4y1S7QT/?t=37) 的 00:37 可见两座带栏杆、花箱的桥和红色树形雕塑，远处有白色拱门。01:25 从反方向看清横向道路、分段草坪及两侧步道。取消了 v0.1 中广场上的误判楼块。
 - [2023/07/01 航拍](https://www.bilibili.com/video/BV11h411A7Eg/) 开头是校外过街设施。校方资料可参看[时间里的暨大](https://zsb.jnu.edu.cn/2024/0911/c3563a820505/page.htm)和[115 周年宣传片](https://zsb.jnu.edu.cn/2022/0406/c3563a689007/page.htm)，本版未据这两部宣传片推断尺寸。
 - [二期宿舍交付公告](https://jjc.jnu.edu.cn/2026/1027/c4802a865579/page.htm) 及配图用于区分建设年代、参考色调。航拍早于新宿舍交付。立面采用重复模块，未逐栋核验。红树、草坪艺术品及树木均为简化示意，未拷贝视频或照片。
-- detail.py 按照画面近似生成栏杆、花箱、灯、树、广场铺装和楼体细节。Data/campus.json 只包含底图，完整几何在 Panyu.blend 和 Data/scene.txt。桥面与湖面仍接近同一高度，尚无桥下空间。UE 实机表现待核验。
+- campus_axis.py 定义中轴坐标和桥面标高，detail.py 生成桥梁、景观和通用立面，facades.py 细化图书馆、教学楼和新宿舍。Data/campus.json 只包含底图，完整几何在 Panyu.blend 和 Data/scene.txt。UE 实机表现待核验。
 
 ![番禺校区规划体块预览](Panyu.png)
 
@@ -18,7 +31,9 @@
 - Windows 下将本仓库与 UE_5.7 放在同级目录，安装 UE C++ 构建工具，双击 Play.cmd。首次启动自动编译。修改 C++ 后运行 Build.cmd。
 - 使用运行时生成的几何体，编辑器打开空白 Entry 地图属正常情况，进入游戏后加载 Data/scene.txt。尚未打包。
 - 1 俯瞰，2 到 4 切换到桥面、湖岸和北部宿舍区。WASD 移动，鼠标转向，Shift 加速，F 飞行或落地，Q 降低，E 升高。水面是可行走的占位平面。
-- 运行 python layout.py 重算 Data/campus.json，再运行 blender -b --factory-startup -P generate.py 重建 Panyu.blend、Panyu.png、Axis.png 和 Data/scene.txt。也可以直接执行第二步读取已有 JSON。生成会覆盖同名输出，请把手工编辑另存。
+- 运行 `python layout.py` 重算 Data/campus.json，再运行 `blender -b --factory-startup --python-exit-code 1 -P generate.py` 重建 Panyu.blend、上述五张 PNG 和 Data/scene.txt。也可以直接执行第二步读取已有 JSON。生成会覆盖同名输出，请把手工编辑另存。五台相机均保留在模型中。
+- 重建题字默认使用 Windows 的 simkai.ttf。可用环境变量 `JNU_FONT` 指向本机中文 TTF 文件。缺少字体时跳过题字，已导出的模型和游戏数据不需要安装字体。
+- 导出后运行 `python check_scene.py` 检查三角形、两座桥的纵坡、四处接岸点和 C++ 步行起点。该检查不模拟 UE 角色碰撞。更改桥梁参数后需同步更新 Campus.cpp 的 View 坐标，并重新执行 Build.cmd。
 
 ## 数据依据
 - [广州市规划和自然资源局 2024 年 8772 号公示](https://ghzyj.gz.gov.cn/attachment/7/7638/7638834/9772735.pdf) 的 2048×1448 预览图，手工简化勾绘。按 210 m 约 137 px 换算，原点 (1250,730)。JSON 和 Blender 为东 X、北 Y、高 Z，单位米。UE 交换水平轴并换算到厘米。未作地理配准。
